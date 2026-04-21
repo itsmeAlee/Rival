@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rival - Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#131313",
+                        primary: "#CCFF00",
+                        "primary-gradient": "#c3f400",
+                        secondary: "#00F0FF",
+                        "surface-lowest": "#0e0e0e",
+                        "surface-low": "#1a1a1a",
+                        surface: "#222222",
+                        "surface-high": "#2a2a2a",
+                        "surface-highest": "#353534",
+                        "text-primary": "#FFFFFF",
+                        "text-secondary": "#A0A0A0",
+                        danger: "#FF4C4C",
+                        offline: "#F59E0B"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "16px",
+                        "lg": "16px",
+                        "xl": "24px",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        headline: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                        label: ["Inter", "sans-serif"]
+                    },
+                    letterSpacing: {
+                        tightest: '-0.03em',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #131313;
+            color: #FFFFFF;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex flex-col items-center justify-center bg-background px-[24px]">
+<main class="w-full max-w-md flex flex-col gap-[32px]">
+<!-- Header -->
+<header class="flex flex-col items-center justify-center gap-2 mb-4">
+<h1 class="text-[40px] font-black italic tracking-tighter text-text-primary uppercase leading-none">Rival</h1>
+<p class="text-[15px] text-text-secondary">Find your next match.</p>
+</header>
+<!-- Form -->
+<form class="flex flex-col gap-[16px]">
+<!-- Email Input -->
+<div class="flex flex-col gap-2">
+<label class="text-[13px] font-medium text-text-secondary uppercase tracking-widest pl-2" for="email">Email</label>
+<div class="relative">
+<input class="w-full h-[56px] bg-surface-low text-text-primary text-[15px] rounded-DEFAULT border-none focus:ring-0 focus:bg-surface-high transition-colors px-4 placeholder:text-text-secondary" id="email" placeholder="you@example.com" type="email"/>
+</div>
+</div>
+<!-- Password Input -->
+<div class="flex flex-col gap-2">
+<label class="text-[13px] font-medium text-text-secondary uppercase tracking-widest pl-2" for="password">Password</label>
+<div class="relative flex items-center">
+<input class="w-full h-[56px] bg-surface-low text-text-primary text-[15px] rounded-DEFAULT border-none focus:ring-0 focus:bg-surface-high transition-colors px-4 pr-12 placeholder:text-text-secondary" id="password" placeholder="••••••••" type="password"/>
+<button class="absolute right-4 text-text-secondary hover:text-text-primary transition-colors focus:outline-none flex items-center justify-center" type="button">
+<span class="material-symbols-outlined" style="font-size: 20px;">visibility</span>
+</button>
+</div>
+</div>
+<!-- Hidden Error Banner (Example) -->
+<!-- <div class="bg-[#2a1a1a] rounded-DEFAULT p-4 mt-2">
+                <p class="text-[12px] text-danger font-medium text-center">Invalid email or password.</p>
+            </div> -->
+<!-- Submit Button -->
+<button class="mt-[16px] w-full h-[54px] rounded-xl bg-gradient-to-br from-primary to-primary-gradient text-background text-[16px] font-bold flex items-center justify-center transition-transform active:scale-95" type="submit">
+                Login
+            </button>
+</form>
+<!-- Footer Links -->
+<div class="flex flex-col items-center justify-center mt-4">
+<p class="text-[15px] text-text-secondary">
+                Don't have an account? 
+                <a class="text-secondary font-medium ml-1 hover:text-primary transition-colors focus:outline-none" href="#">Create an Account</a>
+</p>
+</div>
+</main>
+</body></html>
