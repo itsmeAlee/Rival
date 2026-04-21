@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { subscribeToMatchFeed, subscribeToMatch } from '../lib/realtime/subscriptions';
-import type { Match } from '../types/match';
+import type { MatchDocument } from '../types/match';
 import { useNetworkStore } from '../stores/networkStore';
 
 /**
@@ -9,7 +9,6 @@ import { useNetworkStore } from '../stores/networkStore';
  * - On any realtime event: calls onUpdate() — the feed screen uses this to call refetch()
  * - Reads isOnline from networkStore — pauses when offline
  * - Re-subscribes automatically when isOnline becomes true again
- * - Cleans up subscription on unmount
  * - Uses useEffect with isOnline in the dependency array
  */
 export function useRealtimeMatchFeed(onUpdate: () => void) {
@@ -23,14 +22,13 @@ export function useRealtimeMatchFeed(onUpdate: () => void) {
         onUpdate();
       });
     } else {
-      // If offline, clean up existing subscription
+      // If offline, cleanup existing subscription
       if (unsubscribeRef.current) {
         unsubscribeRef.current();
         unsubscribeRef.current = null;
       }
     }
 
-    // Cleanup on unmount
     return () => {
       if (unsubscribeRef.current) {
         unsubscribeRef.current();
@@ -46,9 +44,8 @@ export function useRealtimeMatchFeed(onUpdate: () => void) {
  * - On update: calls onUpdate with the updated match
  * - Same offline pause and resume logic
  * - Cleans up on unmount
- * - Re-subscribes if matchId changes
  */
-export function useRealtimeMatchDetail(matchId: string, onUpdate: (match: Match) => void) {
+export function useRealtimeMatchDetail(matchId: string, onUpdate: (match: MatchDocument) => void) {
   const isOnline = useNetworkStore((state) => state.isOnline);
   const unsubscribeRef = useRef<(() => void) | null>(null);
 
@@ -57,7 +54,7 @@ export function useRealtimeMatchDetail(matchId: string, onUpdate: (match: Match)
 
     if (isOnline) {
       unsubscribeRef.current = subscribeToMatch(matchId, (match) => {
-        onUpdate(match);
+        onUpdate(match as MatchDocument);
       });
     } else {
       if (unsubscribeRef.current) {
@@ -72,5 +69,5 @@ export function useRealtimeMatchDetail(matchId: string, onUpdate: (match: Match)
         unsubscribeRef.current = null;
       }
     };
-  }, [matchId, isOnline, onUpdate]);
+  }, [isOnline, matchId, onUpdate]);
 }

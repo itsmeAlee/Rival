@@ -15,7 +15,7 @@ export interface DayHours {
  */
 export type OperatingHoursMap = Record<string, DayHours>;
 
-export interface Ground extends Models.Document {
+export interface GroundDocument extends Models.Document {
   name: string;
   city_id: string;
   address: string;

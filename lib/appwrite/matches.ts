@@ -1,7 +1,7 @@
 import { ID, Query } from 'react-native-appwrite';
 import { databases, account } from './client';
 import { DB_ID, COLLECTIONS } from './config';
-import type { Match } from '../../types/match';
+import type { MatchDocument } from '../../types/match';
 import type { User } from '../../types/user';
 import { MVP_CITY_ID, MVP_SPORT_ID } from '../../constants/mvp';
 
@@ -75,9 +75,9 @@ export interface CreateMatchInput {
  * Queries the Matches collection for all open matches in the MVP city & sport.
  * Orders by match_date ascending (soonest first), limited to 50.
  */
-export async function getOpenMatches(): Promise<Match[]> {
+export async function getOpenMatches(): Promise<MatchDocument[]> {
   try {
-    const response = await databases.listDocuments<Match>(
+    const response = await databases.listDocuments<MatchDocument>(
       DB_ID,
       COLLECTIONS.MATCHES,
       [
@@ -104,9 +104,9 @@ export async function getOpenMatches(): Promise<Match[]> {
  * Fetches a single match document by ID.
  * Throws MatchNotFoundError if the document doesn't exist.
  */
-export async function getMatchById(matchId: string): Promise<Match> {
+export async function getMatchById(matchId: string): Promise<MatchDocument> {
   try {
-    const response = await databases.getDocument<Match>(
+    const response = await databases.getDocument<MatchDocument>(
       DB_ID,
       COLLECTIONS.MATCHES,
       matchId,
@@ -127,10 +127,10 @@ export async function getMatchById(matchId: string): Promise<Match> {
  * Queries matches where the given user is either host or challenger.
  * Deduplicates results if Query.or() is not supported.
  */
-export async function getMyMatches(authUserId: string): Promise<Match[]> {
+export async function getMyMatches(authUserId: string): Promise<MatchDocument[]> {
   try {
     // Attempt Query.or()
-    const response = await databases.listDocuments<Match>(
+    const response = await databases.listDocuments<MatchDocument>(
       DB_ID,
       COLLECTIONS.MATCHES,
       [
@@ -147,12 +147,12 @@ export async function getMyMatches(authUserId: string): Promise<Match[]> {
     
     // Fallback: run two queries and merge
     const [hostMatches, challengerMatches] = await Promise.all([
-      databases.listDocuments<Match>(
+      databases.listDocuments<MatchDocument>(
         DB_ID,
         COLLECTIONS.MATCHES,
         [Query.equal('host_user_id', authUserId), Query.orderDesc('match_date')]
       ),
-      databases.listDocuments<Match>(
+      databases.listDocuments<MatchDocument>(
         DB_ID,
         COLLECTIONS.MATCHES,
         [Query.equal('challenger_user_id', authUserId), Query.orderDesc('match_date')]
@@ -209,11 +209,11 @@ export async function getUserByAuthId(authUserId: string): Promise<User> {
  * Creates a new match document.
  * Auto-populates: sport_id, city_id, status, host_user_id.
  */
-export async function createMatch(data: CreateMatchInput): Promise<Match> {
+export async function createMatch(data: CreateMatchInput): Promise<MatchDocument> {
   try {
     const currentUser = await account.get();
 
-    const response = await databases.createDocument<Match>(
+    const response = await databases.createDocument<MatchDocument>(
       DB_ID,
       COLLECTIONS.MATCHES,
       ID.unique(),
@@ -244,7 +244,7 @@ export async function createMatch(data: CreateMatchInput): Promise<Match> {
 /**
  * Accepts an open match.
  */
-export async function acceptMatch(matchId: string): Promise<Match> {
+export async function acceptMatch(matchId: string): Promise<MatchDocument> {
   try {
     const currentUser = await account.get();
     const match = await getMatchById(matchId);
@@ -257,7 +257,7 @@ export async function acceptMatch(matchId: string): Promise<Match> {
       throw new CannotAcceptOwnMatchError();
     }
 
-    const response = await databases.updateDocument<Match>(
+    const response = await databases.updateDocument<MatchDocument>(
       DB_ID,
       COLLECTIONS.MATCHES,
       matchId,
@@ -288,7 +288,7 @@ export async function acceptMatch(matchId: string): Promise<Match> {
 /**
  * Cancels a match. Requires a reason of at least 10 chars.
  */
-export async function cancelMatch(matchId: string, reason: string): Promise<Match> {
+export async function cancelMatch(matchId: string, reason: string): Promise<MatchDocument> {
   try {
     if (reason.length < 10) {
       throw new ValidationError('Reason must be at least 10 characters long');
@@ -301,7 +301,7 @@ export async function cancelMatch(matchId: string, reason: string): Promise<Matc
       throw new UnauthorizedMatchActionError();
     }
 
-    const response = await databases.updateDocument<Match>(
+    const response = await databases.updateDocument<MatchDocument>(
       DB_ID,
       COLLECTIONS.MATCHES,
       matchId,

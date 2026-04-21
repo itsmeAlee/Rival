@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Link, Stack } from 'expo-router';
-import { colors } from '../constants/theme';
+import { COLORS } from '../constants/theme';
 
 /**
  * 404 Not Found screen.
@@ -25,28 +25,28 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: COLORS.background,
     padding: 24,
   },
   title: {
     fontSize: 24,
     fontWeight: '700',
-    color: colors.textPrimary,
+    color: COLORS.onSurface,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: colors.textSecondary,
+    color: COLORS.onSurfaceVariant,
     marginBottom: 24,
   },
   link: {
     paddingVertical: 12,
     paddingHorizontal: 24,
-    backgroundColor: colors.primary,
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
   },
   linkText: {
-    color: '#fff',
+    color: COLORS.onPrimary,
     fontWeight: '600',
     fontSize: 16,
   },

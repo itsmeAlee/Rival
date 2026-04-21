@@ -4,7 +4,7 @@ export type SkillLevel = 'casual' | 'competitive' | 'open';
 export type CostSplitType = '50_50' | 'loser_pays' | 'host_pays' | 'challenger_pays';
 export type MatchStatus = 'open' | 'accepted' | 'confirmed' | 'cancelled';
 
-export interface Match extends Models.Document {
+export interface MatchDocument extends Models.Document {
   sport_id: string;
   city_id: string;
   ground_id: string;

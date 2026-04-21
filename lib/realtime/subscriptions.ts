@@ -1,13 +1,13 @@
 import { client } from '../appwrite/client';
 import { DB_ID, COLLECTIONS } from '../appwrite/config';
-import type { Match } from '../../types/match';
+import type { MatchDocument } from '../../types/match';
 
 /**
  * Event payload structure for collection-level subscriptions.
  */
 export interface RealtimeMatchEvent {
   events: string[];
-  payload: Match;
+  payload: MatchDocument;
 }
 
 /**
@@ -32,13 +32,13 @@ export function subscribeToMatchFeed(callback: (event: RealtimeMatchEvent) => vo
  *
  * Channel format: databases.[DB_ID].collections.[COLLECTION_ID].documents.[DOCUMENT_ID]
  */
-export function subscribeToMatch(matchId: string, callback: (match: Match) => void): () => void {
+export function subscribeToMatch(matchId: string, callback: (match: MatchDocument) => void): () => void {
   const channel = `databases.${DB_ID}.collections.${COLLECTIONS.MATCHES}.documents.${matchId}`;
 
   const unsubscribe = client.subscribe(channel, (response) => {
     // Only trigger callback on update events
     if (response.events.some(event => event.includes('.update'))) {
-      callback(response.payload as Match);
+      callback(response.payload as MatchDocument);
     }
   });
 

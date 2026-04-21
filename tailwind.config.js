@@ -9,15 +9,29 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#6C5CE7',
-        secondary: '#00D2D3',
-        surface: '#1A1F35',
-        background: '#0A0F1C',
-        'text-primary': '#F0F0F5',
-        'text-secondary': '#8B8B9E',
-        success: '#00C48C',
-        warning: '#FF8C00',
-        danger: '#FF4757',
+        background: '#131313',
+        surface: '#131313',
+        'surface-container-lowest': '#0e0e0e',
+        'surface-container-low': '#1c1b1b',
+        'surface-container': '#201f1f',
+        'surface-container-high': '#2a2a2a',
+        'surface-container-highest': '#353534',
+        'surface-variant': '#353534',
+        'surface-bright': '#393939',
+
+        primary: '#CCFF00',
+        'primary-container': '#c3f400',
+        'primary-fixed-dim': '#abd600',
+
+        secondary: '#00F0FF',
+        'secondary-fixed-dim': '#00dbe9',
+        'secondary-fixed': '#7df4ff',
+
+        'on-primary': '#283500',
+        'on-surface': '#e5e2e1',
+        'on-surface-variant': '#c4c9ac',
+
+        error: '#FF4C4C',
         offline: '#F59E0B',
       },
       fontFamily: {
@@ -25,6 +39,7 @@ module.exports = {
         'sans-medium': ['Inter_500Medium', 'System'],
         'sans-semibold': ['Inter_600SemiBold', 'System'],
         'sans-bold': ['Inter_700Bold', 'System'],
+        'sans-black': ['Inter_900Black', 'System'],
       },
     },
   },

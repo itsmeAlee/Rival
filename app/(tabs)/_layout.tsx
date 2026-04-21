@@ -1,15 +1,13 @@
 import React, { useEffect } from 'react';
 import { Tabs, useRouter } from 'expo-router';
-import { Home, PlusCircle, User } from 'lucide-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../constants/theme';
 import { useAuthStore } from '../../stores/authStore';
+import { BottomNavBar } from '../../components/navigation/BottomNavBar';
 
 /**
- * Tab navigator with 3 tabs: Feed, Create, Profile.
+ * Tab navigator using custom BottomNavBar component.
+ * Includes 4 tabs: Feed, Arena, Chat, Profile.
  */
 export default function TabLayout() {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -25,49 +23,40 @@ export default function TabLayout() {
 
   return (
     <Tabs
+      tabBar={(props) => <BottomNavBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.background,
-          borderTopWidth: 1,
-          height: 56 + insets.bottom,
-          paddingBottom: Math.max(insets.bottom, 8),
-          paddingTop: 8,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Feed',
-          tabBarIcon: ({ color, size }) => (
-            <Home size={size} color={color} />
-          ),
         }}
       />
       <Tabs.Screen
-        name="create"
+        name="arena"
         options={{
-          title: 'Create',
-          tabBarIcon: ({ color, size }) => (
-            <PlusCircle size={size} color={color} />
-          ),
+          title: 'Arena',
+        }}
+      />
+      <Tabs.Screen
+        name="chat"
+        options={{
+          title: 'Chat',
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <User size={size} color={color} />
-          ),
+        }}
+      />
+      {/* Hidden tab for create screen if we want to keep the route but hide from nav */}
+      <Tabs.Screen
+        name="create"
+        options={{
+          href: null,
         }}
       />
     </Tabs>

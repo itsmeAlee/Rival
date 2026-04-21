@@ -1,13 +1,13 @@
 import { create } from 'zustand';
-import type { Match } from '../types/match';
+import type { MatchDocument } from '../types/match';
 
 interface MatchState {
-  selectedMatch: Match | null;
+  selectedMatch: MatchDocument | null;
   feedFilters: {
     cityId: string;
     sportId: string;
   };
-  setSelectedMatch: (match: Match | null) => void;
+  setSelectedMatch: (match: MatchDocument | null) => void;
   setFeedFilters: (cityId: string, sportId: string) => void;
 }
 

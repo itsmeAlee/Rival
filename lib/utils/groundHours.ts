@@ -1,5 +1,5 @@
 import { format, getDay } from 'date-fns';
-import type { Ground, OperatingHoursMap } from '../../types/ground';
+import type { GroundDocument, OperatingHoursMap } from '../../types/ground';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -11,50 +11,40 @@ export interface ValidationResult {
 }
 
 // ---------------------------------------------------------------------------
-// getDayKey
+// parseOperatingHours
 // ---------------------------------------------------------------------------
 
 /**
- * Returns lowercase day key: 'monday', 'tuesday' etc using date-fns format.
+ * Safely parses the operating_hours JSON string from the ground document.
  */
-export function getDayKey(date: Date): string {
-  return format(date, 'EEEE').toLowerCase();
+export function parseOperatingHours(jsonString: string | null): OperatingHoursMap | null {
+  if (!jsonString) return null;
+  try {
+    return JSON.parse(jsonString) as OperatingHoursMap;
+  } catch (error) {
+    console.error('Failed to parse operating hours JSON:', error);
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
-// formatTimeDisplay
+// getDayName
 // ---------------------------------------------------------------------------
 
 /**
- * Converts "14:00" → "2:00 PM", "09:00" → "9:00 AM".
+ * Returns the lowercase day name for a given date.
  */
-export function formatTimeDisplay(time: string): string {
-  if (!time) return '';
-  const [hourStr, minuteStr] = time.split(':');
-  const hour = parseInt(hourStr, 10);
-  const period = hour >= 12 ? 'PM' : 'AM';
-  const formattedHour = hour % 12 === 0 ? 12 : hour % 12;
-  return `${formattedHour}:${minuteStr} ${period}`;
-}
-
-// ---------------------------------------------------------------------------
-// parseHHMM
-// ---------------------------------------------------------------------------
-
-/**
- * Converts "14:30" to minutes since midnight: 870.
- */
-export function parseHHMM(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return h * 60 + m;
-}
-
-// ---------------------------------------------------------------------------
-// Helper — capitalize first letter
-// ---------------------------------------------------------------------------
-
-function capitalize(str: string): string {
-  return str.charAt(0).toUpperCase() + str.slice(1);
+export function getDayName(date: Date): string {
+  const days = [
+    'sunday',
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+  ];
+  return days[getDay(date)];
 }
 
 // ---------------------------------------------------------------------------
@@ -62,66 +52,42 @@ function capitalize(str: string): string {
 // ---------------------------------------------------------------------------
 
 /**
- * Validates whether a ground is available during the requested time window.
+ * Checks if a ground is open for a given date and time range.
+ * Logic:
+ * 1. If ground is_24_hours -> return true
+ * 2. Parse operating_hours JSON
+ * 3. Find today's hours
+ * 4. Check if startTime and endTime fall within open/close window
  */
 export function isGroundOpenAt(
-  ground: Ground,
+  ground: GroundDocument,
   date: Date,
   startTime: string,
   endTime: string,
 ): ValidationResult {
-  // 1. If ground.is_24_hours is true → valid
-  if (ground.is_24_hours) {
+  if (ground.is_24_hours) return { isValid: true, error: null };
+
+  const hoursMap = parseOperatingHours(ground.operating_hours);
+  if (!hoursMap) {
+    // If no hours defined and not 24h, assume open but log warning
     return { isValid: true, error: null };
   }
 
-  // 2. If ground.operating_hours is null or empty string → valid
-  if (!ground.operating_hours || ground.operating_hours.trim() === '') {
-    return { isValid: true, error: null };
+  const dayName = getDayName(date);
+  const todayHours = hoursMap[dayName];
+
+  if (!todayHours || todayHours.is_closed) {
+    return { isValid: false, error: `The ground is closed on ${dayName}` };
   }
 
-  // 3. Parse JSON from ground.operating_hours
-  let hoursMap: OperatingHoursMap;
-  try {
-    hoursMap = JSON.parse(ground.operating_hours) as OperatingHoursMap;
-  } catch (error) {
-    console.warn('Failed to parse operating_hours JSON:', ground.operating_hours);
-    return { isValid: true, error: null };
-  }
+  // Time comparison (HH:MM strings)
+  const isStartValid = startTime >= todayHours.open && startTime <= todayHours.close;
+  const isEndValid = endTime >= todayHours.open && endTime <= todayHours.close;
 
-  // 4. Get day of week from date param as lowercase string
-  const dayKey = getDayKey(date);
-  const dayHours = hoursMap[dayKey];
-
-  if (!dayHours) {
-    return { isValid: true, error: null };
-  }
-
-  // 5. If day.is_closed is true → invalid
-  if (dayHours.is_closed) {
+  if (!isStartValid || !isEndValid) {
     return {
       isValid: false,
-      error: `This ground is closed on ${capitalize(dayKey)}s`,
-    };
-  }
-
-  // 6. Check time ranges
-  const requestStart = parseHHMM(startTime);
-  const requestEnd = parseHHMM(endTime);
-  const groundOpen = parseHHMM(dayHours.open);
-  const groundClose = parseHHMM(dayHours.close);
-
-  if (requestStart < groundOpen) {
-    return {
-      isValid: false,
-      error: `This ground opens at ${formatTimeDisplay(dayHours.open)} on ${capitalize(dayKey)}s`,
-    };
-  }
-
-  if (requestEnd > groundClose) {
-    return {
-      isValid: false,
-      error: `This ground closes at ${formatTimeDisplay(dayHours.close)} on ${capitalize(dayKey)}s`,
+      error: `Ground is only open from ${todayHours.open} to ${todayHours.close} on ${dayName}`,
     };
   }
 
